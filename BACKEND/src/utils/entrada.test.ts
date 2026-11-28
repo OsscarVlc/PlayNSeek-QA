@@ -44,6 +44,7 @@ describe('leerEnteroPositivo', () => {
     it('acepta números y textos numéricos', () => {
         expect(leerEnteroPositivo(415171)).toBe(415171);
         expect(leerEnteroPositivo('42')).toBe(42);
+        expect(leerEnteroPositivo(' 7 ')).toBe(7);
     });
 
     it('rechaza objetos, decimales, negativos, cero y textos no numéricos', () => {
@@ -53,6 +54,8 @@ describe('leerEnteroPositivo', () => {
         expect(leerEnteroPositivo(0)).toBeNull();
         expect(leerEnteroPositivo('../admin')).toBeNull();
         expect(leerEnteroPositivo('')).toBeNull();
+        expect(leerEnteroPositivo('1e3')).toBeNull();
+        expect(leerEnteroPositivo(Number.MAX_SAFE_INTEGER + 2)).toBeNull();
     });
 });
 
