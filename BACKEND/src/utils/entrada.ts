@@ -20,14 +20,22 @@ export function leerObjectId(valor: unknown): string | null {
     return texto !== null && isValidObjectId(texto) ? texto : null;
 }
 
-/** Devuelve un entero positivo; acepta number o texto numérico ("42"). */
+/**
+ * Devuelve un entero positivo; acepta number o texto numérico ("42").
+ * El resultado sale de Number.parseInt, nunca es el valor que mandó el cliente:
+ * así el análisis de flujo de SonarCloud reconoce que el dato ya está limpio.
+ */
 export function leerEnteroPositivo(valor: unknown): number | null {
-    const numero = typeof valor === 'string' && valor.trim() !== '' ? Number(valor) : valor;
-    if (typeof numero !== 'number' || !Number.isSafeInteger(numero) || numero <= 0) return null;
-    return numero;
+    const texto = typeof valor === 'number' ? String(valor) : valor;
+    if (typeof texto !== 'string' || !/^\d+$/.test(texto.trim())) return null;
+    const numero = Number.parseInt(texto.trim(), 10);
+    return Number.isSafeInteger(numero) && numero > 0 ? numero : null;
 }
 
-/** Devuelve el valor solo si es uno de los valores permitidos (por ejemplo, los de un enum). */
+/**
+ * Devuelve el valor solo si es uno de los permitidos (por ejemplo, los de un enum).
+ * Regresa la constante de la lista, no el texto del cliente, por la misma razón que arriba.
+ */
 export function leerOpcion<T extends string>(valor: unknown, permitidos: readonly T[]): T | null {
-    return typeof valor === 'string' && (permitidos as readonly string[]).includes(valor) ? (valor as T) : null;
+    return permitidos.find((permitido) => permitido === valor) ?? null;
 }
